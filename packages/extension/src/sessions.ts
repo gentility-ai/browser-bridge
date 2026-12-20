@@ -273,7 +273,7 @@ export class SessionManager {
     }
 
     const tab = await chrome.tabs.create({
-      url: targetUrl,
+      url: "about:blank",
       active: session.tabIds.size === 0,
       ...(windowId !== undefined ? { windowId } : {}),
     });
@@ -282,7 +282,9 @@ export class SessionManager {
     }
 
     await this.ensureTabInGroup(session, tab.id);
+    await this.cdp.attach(tab.id).catch(() => {});
     if (targetUrl !== "about:blank") {
+      await chrome.tabs.update(tab.id, { url: targetUrl });
       await this.waitForTabComplete(tab.id, 15_000);
     }
     const fresh = await chrome.tabs.get(tab.id);
@@ -352,6 +354,9 @@ export class SessionManager {
   ): Promise<TabSummary> {
     const resolved = await this.resolveTab(sessionId, tabId, agentName);
     const trimmed = url.trim();
+
+    // Attach CDP before navigating so initial page-load network & console events are captured
+    await this.cdp.attach(resolved).catch(() => {});
 
     if (trimmed === "back") {
       await chrome.tabs.goBack(resolved);

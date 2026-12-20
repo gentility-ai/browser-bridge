@@ -207,7 +207,15 @@ function extractAttrs(node: CDPAXNode): Record<string, string | number | boolean
       }
       if (typeof val === "string") {
         const clean = val.replace(/\s+/g, " ").trim();
-        if (clean) attrs[prop.name] = clean;
+        if (!clean) continue;
+        if (
+          (prop.name === "invalid" && clean === "false") ||
+          (prop.name === "haspopup" && clean === "false") ||
+          (prop.name === "autocomplete" && clean === "none")
+        ) {
+          continue;
+        }
+        attrs[prop.name] = clean;
       } else if (typeof val === "number" || typeof val === "boolean") {
         attrs[prop.name] = val;
       }

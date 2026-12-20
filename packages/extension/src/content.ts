@@ -23,6 +23,8 @@ function showIndicator(agentName: string, colorName: string): void {
   if (!host) {
     host = document.createElement("div");
     host.id = HOST_ID;
+    host.setAttribute("aria-hidden", "true");
+    host.setAttribute("role", "presentation");
     host.style.cssText =
       "position:fixed;inset:0;pointer-events:none;z-index:2147483647;";
     document.documentElement.appendChild(host);
