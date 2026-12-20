@@ -16,6 +16,21 @@ const bridgeHome = process.env.BROWSER_BRIDGE_HOME || path.join(os.homedir(), ".
 const binDir = path.join(bridgeHome, "bin");
 const launcherPath = path.join(binDir, "browser-bridge-host");
 
+function resolveStableNodePath() {
+  for (const candidate of ["/opt/homebrew/bin/node", "/usr/local/bin/node"]) {
+    try {
+      if (fs.existsSync(candidate) && fs.realpathSync(candidate) === fs.realpathSync(process.execPath)) {
+        return candidate;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+  return process.execPath;
+}
+
+const nodeBin = resolveStableNodePath();
+
 const uninstall = process.argv.includes("--uninstall");
 const installAll = process.argv.includes("--all");
 
@@ -88,9 +103,9 @@ if (!/^[a-p]{32}$/.test(extensionId)) {
 
 fs.mkdirSync(binDir, { recursive: true, mode: 0o700 });
 
-// Use absolute Node path so Chrome's minimal PATH on macOS always launches cleanly
+// Use stable absolute Node path so Chrome's minimal PATH on macOS always launches cleanly
 const launcherScript = `#!/bin/sh
-exec "${process.execPath}" "${nativeHostJs}" "$@"
+exec "${nodeBin}" "${nativeHostJs}" "$@"
 `;
 fs.writeFileSync(launcherPath, launcherScript, { mode: 0o755 });
 
@@ -142,7 +157,7 @@ console.log(
     {
       mcpServers: {
         "browser-bridge": {
-          command: process.execPath,
+          command: nodeBin,
           args: [mcpCliJs],
         },
       },
