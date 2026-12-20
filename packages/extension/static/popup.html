@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Browser Bridge</h1>
+        <span id="ext-meta" class="sub">Loading…</span>
+      </div>
+      <span id="conn-badge" class="badge">…</span>
+    </header>
+
+    <div id="conn-error" class="error-box" hidden></div>
+
+    <section class="actions">
+      <button id="pause-btn" class="btn warn" type="button">Pause All Agents</button>
+      <button id="detach-btn" class="btn" type="button">Detach All</button>
+      <button id="reconnect-btn" class="btn" type="button">Reconnect</button>
+    </section>
+
+    <section>
+      <h2>Active Agent Sessions</h2>
+      <ul id="sessions-list" class="sessions"></ul>
+    </section>
+
+    <section class="toggles">
+      <label class="toggle">
+        <input id="adopt-toggle" type="checkbox" />
+        <span>Allow agents to adopt existing tabs</span>
+      </label>
+      <label class="toggle">
+        <input id="dialog-toggle" type="checkbox" />
+        <span>Auto-dismiss JS alert/confirm dialogs</span>
+      </label>
+    </section>
+
+    <section>
+      <div class="row-between">
+        <h2>Blocked Domains</h2>
+        <span id="save-status" class="sub"></span>
+      </div>
+      <textarea
+        id="blocklist-input"
+        rows="4"
+        placeholder="*.chase.com&#10;1password.com"
+      ></textarea>
+      <button id="save-blocklist-btn" class="btn small" type="button">Save Blocklist</button>
+    </section>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
